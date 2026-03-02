@@ -1,0 +1,22 @@
+# DVC Parameters Configuration
+# Modify these values and run `dvc exp run` to experiment with different settings
+# Or use `dvc exp run --set-param train_models.n_trials=100` to override
+
+# Model training settings
+train_models:
+  model_type: xgboost          # Model to train: xgboost, logistic_regression
+  run_name: basketball_baseline
+  model_name: game_outcome_model
+  n_trials: 50                  # Number of Optuna optimization trials
+  test_size: 0.2                # Train/test split ratio
+  random_seed: 42
+
+# Hyperparameter search grids (used by Optuna)
+hyperparameters:
+  xgboost:
+    n_estimators: [50, 100, 200, 300]
+    max_depth: [3, 5, 7, 9]
+    learning_rate: [0.01, 0.05, 0.1, 0.2]
+  logistic_regression:
+    C: [0.01, 0.1, 1.0, 10.0]
+    penalty: ["l1", "l2"]
