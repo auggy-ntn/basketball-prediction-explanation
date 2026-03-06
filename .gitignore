@@ -105,3 +105,5 @@ mlruns/
 
 # PDF presentations
 *.pdf
+assets/*
+!assets/.gitkeep

@@ -1,0 +1,70 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run python -m src.pipelines.data.ingest
+    deps:
+    - path: src/pipelines/data/ingest.py
+      hash: md5
+      md5: 8fd19dce27bd57131b5769e597d29a86
+      size: 2417
+    params:
+      params.yaml:
+        data_ingestion:
+          seasons:
+          - 2019-20
+          - 2020-21
+          - 2021-22
+          - 2022-23
+          - 2023-24
+          - 2024-25
+          season_type: Regular Season
+          request_delay_seconds: 2
+    outs:
+    - path: data/bronze/game_logs.parquet
+      hash: md5
+      md5: 7a5469c9cb2e4b8def0dd72b44af4204
+      size: 357319
+  bronze_to_silver:
+    cmd: uv run python -m src.pipelines.data.bronze_to_silver
+    deps:
+    - path: data/bronze/game_logs.parquet
+      hash: md5
+      md5: 7a5469c9cb2e4b8def0dd72b44af4204
+      size: 357319
+    - path: src/pipelines/data/bronze_to_silver.py
+      hash: md5
+      md5: f6799e6268dfece4faf7fc7fa8657795
+      size: 3064
+    outs:
+    - path: data/silver/
+      hash: md5
+      md5: ca9a34521ff91e91d5425bd8914a2f51.dir
+      size: 341479
+      nfiles: 1
+  silver_to_gold:
+    cmd: uv run python -m src.pipelines.data.silver_to_gold
+    deps:
+    - path: data/silver/
+      hash: md5
+      md5: ca9a34521ff91e91d5425bd8914a2f51.dir
+      size: 341479
+      nfiles: 1
+    - path: src/pipelines/data/silver_to_gold.py
+      hash: md5
+      md5: bfc786722c6c8107882246d565c01cb4
+      size: 13221
+    params:
+      params.yaml:
+        feature_engineering:
+          rolling_window: 10
+          min_games_required: 5
+        splits:
+          train_start_date:
+          val_start_date:
+          test_start_date:
+    outs:
+    - path: data/gold/
+      hash: md5
+      md5: 6468ea2072990fa541928f6213861409.dir
+      size: 6775012
+      nfiles: 4

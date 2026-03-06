@@ -5,12 +5,22 @@
 # To visualize: dvc dag
 
 stages:
+  # Stage 0: Ingest raw data from NBA API
+  ingest:
+    cmd: uv run python -m src.pipelines.data.ingest
+    deps:
+      - src/pipelines/data/ingest.py
+    params:
+      - data_ingestion
+    outs:
+      - data/bronze/game_logs.parquet
+
   # Stage 1: Clean raw basketball game data
   bronze_to_silver:
     cmd: uv run python -m src.pipelines.data.bronze_to_silver
     deps:
       - src/pipelines/data/bronze_to_silver.py
-      - data/bronze/
+      - data/bronze/game_logs.parquet
     outs:
       - data/silver/
 
@@ -20,6 +30,9 @@ stages:
     deps:
       - src/pipelines/data/silver_to_gold.py
       - data/silver/
+    params:
+      - feature_engineering
+      - splits
     outs:
       - data/gold/
 

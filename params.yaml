@@ -2,6 +2,24 @@
 # Modify these values and run `dvc exp run` to experiment with different settings
 # Or use `dvc exp run --set-param train_models.n_trials=100` to override
 
+# Data ingestion settings
+data_ingestion:
+  seasons: ["2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25"]
+  season_type: "Regular Season"
+  request_delay_seconds: 2
+
+# Feature engineering settings
+feature_engineering:
+  rolling_window: 10
+  min_games_required: 5
+
+# Temporal train/val/test split boundaries
+# Date format: "YYYY-MM-DD" or null for automatic splitting based on seasons
+splits:
+  train_start_date: null
+  val_start_date: null
+  test_start_date: null
+
 # Model training settings
 train_models:
   model_type: xgboost          # Model to train: xgboost, logistic_regression
